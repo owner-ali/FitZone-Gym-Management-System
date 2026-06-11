@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitZone — Gym Management</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --bg:#0f0f13;--bg2:#16161d;--bg3:#1e1e28;--bg4:#252532;
+    --accent:#f97316;--accent2:#fb923c;--accentg:#22c55e;--accentb:#3b82f6;--accentp:#a855f7;
+    --text1:#f1f0f5;--text2:#a09cb8;--text3:#6b6880;
+    --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+    --radius:12px;--radius-sm:8px;
+  }
+  body{background:var(--bg);color:var(--text1);font-family:system-ui,-apple-system,sans-serif;font-size:14px;}
+  .app{display:flex;height:100vh;min-height:600px;overflow:hidden;}
+
+  /* Sidebar */
+  .sidebar{width:220px;min-width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;}
+  .logo{padding:20px 16px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+  .logo-icon{width:36px;height:36px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .logo-text{font-size:15px;font-weight:600;color:var(--text1);}
+  .logo-sub{font-size:10px;color:var(--text3);letter-spacing:0.5px;}
+  .nav{padding:12px 8px;flex:1;}
+  .nav-section{margin-bottom:6px;}
+  .nav-label{font-size:10px;color:var(--text3);letter-spacing:0.8px;padding:6px 8px 4px;text-transform:uppercase;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--text2);transition:all 0.15s;margin-bottom:2px;user-select:none;}
+  .nav-item:hover{background:var(--bg3);color:var(--text1);}
+  .nav-item.active{background:rgba(249,115,22,0.15);color:var(--accent);}
+  .nav-item i{font-size:16px;width:18px;flex-shrink:0;}
+  .nav-badge{margin-left:auto;background:var(--accent);color:white;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:500;}
+  .sidebar-bottom{padding:12px 8px;border-top:1px solid var(--border);}
+  .user-card{display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border-radius:var(--radius-sm);}
+  .user-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f97316,#fb923c);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:white;flex-shrink:0;}
+  .user-name{font-size:12px;font-weight:500;}
+  .user-role{font-size:10px;color:var(--text3);}
+
+  /* Main */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+  .topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;height:56px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+  .page-title{font-size:15px;font-weight:500;}
+  .page-sub{font-size:12px;color:var(--text3);margin-left:4px;}
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+  .topbar-btn{width:34px;height:34px;border-radius:var(--radius-sm);background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:16px;position:relative;}
+  .topbar-btn .dot{position:absolute;top:6px;right:7px;width:6px;height:6px;background:var(--accent);border-radius:50%;border:1.5px solid var(--bg2);}
+  .search-bar{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0 12px;height:34px;}
+  .search-bar input{background:none;border:none;outline:none;font-size:12px;color:var(--text1);width:180px;}
+  .search-bar input::placeholder{color:var(--text3);}
+  .search-bar i{font-size:14px;color:var(--text3);}
+  .add-btn{height:34px;padding:0 14px;background:var(--accent);border:none;border-radius:var(--radius-sm);color:white;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;}
+  .add-btn i{font-size:14px;}
+  .add-btn:hover{background:var(--accent2);}
+
+  /* Content */
+  .content{flex:1;overflow-y:auto;padding:20px;}
+  .content::-webkit-scrollbar{width:4px;}
+  .content::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px;}
+
+  /* Stats */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+  .stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;}
+  .stat-icon{width:38px;height:38px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;}
+  .stat-icon.orange{background:rgba(249,115,22,0.15);color:var(--accent);}
+  .stat-icon.green{background:rgba(34,197,94,0.15);color:var(--accentg);}
+  .stat-icon.blue{background:rgba(59,130,246,0.15);color:var(--accentb);}
+  .stat-icon.purple{background:rgba(168,85,247,0.15);color:var(--accentp);}
+  .stat-val{font-size:26px;font-weight:600;margin-bottom:4px;}
+  .stat-label{font-size:12px;color:var(--text2);}
+  .stat-change{font-size:11px;margin-top:8px;display:flex;align-items:center;gap:4px;}
+  .stat-change.up{color:var(--accentg);}
+  .stat-change.down{color:#ef4444;}
+
+  /* Cards */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+  .grid-3{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:20px;}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+  .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .card-title{font-size:14px;font-weight:500;}
+  .card-action{font-size:11px;color:var(--accent);cursor:pointer;}
+  .card-action:hover{text-decoration:underline;}
+
+  /* Member rows */
+  .member-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .member-row:last-child{border-bottom:none;}
+  .member-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;color:white;}
+  .member-info{flex:1;min-width:0;}
+  .member-name{font-size:13px;font-weight:500;}
+  .member-plan{font-size:11px;color:var(--text3);}
+
+  /* Badges */
+  .badge{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:500;white-space:nowrap;}
+  .badge.active{background:rgba(34,197,94,0.15);color:var(--accentg);}
+  .badge.expired{background:rgba(239,68,68,0.15);color:#ef4444;}
+  .badge.pending{background:rgba(234,179,8,0.15);color:#eab308;}
+  .badge.monthly{background:rgba(59,130,246,0.15);color:var(--accentb);}
+  .badge.quarterly{background:rgba(34,197,94,0.15);color:var(--accentg);}
+  .badge.halfyear{background:rgba(249,115,22,0.15);color:var(--accent);}
+  .badge.annual{background:rgba(168,85,247,0.15);color:var(--accentp);}
+
+  /* Progress */
+  .prog-item{margin-bottom:12px;}
+  .prog-header{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px;}
+  .prog-bar{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden;}
+  .prog-fill{height:100%;border-radius:3px;transition:width 0.6s ease;}
+
+  /* Ring */
+  .ring-wrap{display:flex;align-items:center;gap:16px;}
+  .ring-stat{margin-bottom:10px;}
+  .ring-stat-label{font-size:11px;color:var(--text2);margin-bottom:3px;}
+  .ring-stat-val{font-size:16px;font-weight:500;}
+
+  /* Table */
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:10px 12px;font-size:11px;color:var(--text3);font-weight:500;border-bottom:1px solid var(--border);letter-spacing:0.3px;}
+  td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(255,255,255,0.02);}
+  td:first-child{color:var(--text1);}
+  .td-flex{display:flex;align-items:center;gap:10px;}
+  .action-btn{width:28px;height:28px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:13px;margin-right:4px;transition:all 0.15s;}
+  .action-btn:hover{color:var(--text1);border-color:var(--border2);}
+
+  /* Revenue chart */
+  .rev-bars{display:flex;align-items:flex-end;gap:6px;height:130px;padding-bottom:24px;position:relative;}
+  .rev-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;position:relative;}
+  .rev-bar{width:100%;border-radius:4px 4px 0 0;transition:opacity 0.2s;}
+  .rev-bar:hover{opacity:0.8;}
+  .rev-month{font-size:9px;color:var(--text3);position:absolute;bottom:0;}
+  .rev-val{font-size:9px;position:absolute;top:-16px;color:var(--text2);}
+
+  /* Pages */
+  .page{display:none;}
+  .page.active{display:block;}
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .section-title{font-size:16px;font-weight:600;}
+  .section-sub{font-size:12px;color:var(--text3);margin-top:2px;}
+
+  /* Pill filter */
+  .pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+  .pill{padding:5px 14px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);color:var(--text2);transition:all 0.15s;}
+  .pill.active{background:var(--accent);border-color:var(--accent);color:white;}
+  .pill:hover:not(.active){background:var(--bg3);color:var(--text1);}
+
+  /* Plan cards */
+  .plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .plan-card{background:var(--bg3);border-radius:var(--radius-sm);padding:16px;border:1px solid var(--border);transition:border-color 0.15s;}
+  .plan-card:hover{border-color:var(--border2);}
+  .plan-tag{font-size:10px;padding:3px 8px;border-radius:10px;margin-bottom:10px;display:inline-block;font-weight:500;}
+  .plan-name{font-size:14px;font-weight:600;margin-bottom:4px;}
+  .plan-meta{font-size:11px;color:var(--text3);margin-bottom:10px;}
+  .plan-ex{font-size:11px;color:var(--text2);padding:4px 0;display:flex;align-items:center;gap:8px;}
+  .plan-ex::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+
+  /* Membership plans */
+  .mem-plans{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+  .mem-plan{background:var(--bg3);border-radius:var(--radius);padding:20px;border:1px solid var(--border);text-align:center;}
+  .mem-plan.featured{border-color:var(--accent);background:rgba(249,115,22,0.05);}
+  .mem-plan-name{font-size:12px;color:var(--text2);margin-bottom:8px;}
+  .mem-plan-price{font-size:28px;font-weight:700;margin-bottom:2px;}
+  .mem-plan-period{font-size:11px;color:var(--text3);margin-bottom:16px;}
+  .mem-feature{font-size:11px;color:var(--text2);padding:4px 0;display:flex;align-items:center;gap:6px;text-align:left;}
+  .mem-feature i{font-size:12px;color:var(--accentg);}
+  .mem-enroll{margin-top:16px;width:100%;padding:9px;background:var(--accent);border:none;border-radius:var(--radius-sm);color:white;font-size:12px;font-weight:500;cursor:pointer;transition:background 0.15s;}
+  .mem-enroll:hover{background:var(--accent2);}
+  .mem-plan:not(.featured) .mem-enroll{background:var(--bg4);color:var(--text2);border:1px solid var(--border2);}
+  .mem-plan:not(.featured) .mem-enroll:hover{background:var(--bg3);color:var(--text1);}
+
+  /* Attendance */
+  .att-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+  .att-day{background:var(--bg3);border-radius:6px;padding:8px 4px;text-align:center;font-size:11px;}
+  .att-day.header{background:transparent;padding:4px 0;}
+  .att-day-name{color:var(--text3);font-size:10px;}
+  .att-day-num{font-size:13px;font-weight:500;}
+  .att-count{font-size:10px;color:var(--accentg);margin-top:2px;}
+  .att-day.today{border:1px solid var(--accent);}
+  .att-day.low .att-count{color:#ef4444;}
+  .att-day.empty{background:transparent;border:none;}
+  .check-in-form{background:var(--bg3);border-radius:var(--radius);padding:16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+  .check-in-form input{flex:1;background:var(--bg4);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--text1);outline:none;}
+  .check-in-form input:focus{border-color:var(--accentg);}
+  .check-in-btn{padding:10px 20px;background:var(--accentg);border:none;border-radius:var(--radius-sm);color:white;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  .check-in-btn:hover{background:#16a34a;}
+
+  /* Notifications */
+  .notif-item{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+  .notif-item:last-child{border-bottom:none;}
+  .notif-item.unread{background:rgba(249,115,22,0.03);}
+  .notif-icon{width:38px;height:38px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+  .notif-content{flex:1;}
+  .notif-title{font-size:13px;font-weight:500;margin-bottom:3px;}
+  .notif-sub{font-size:11px;color:var(--text3);line-height:1.5;}
+  .notif-time{font-size:11px;color:var(--text3);white-space:nowrap;}
+  .unread-dot{width:7px;height:7px;background:var(--accent);border-radius:50%;flex-shrink:0;margin-top:4px;}
+
+  /* Modal */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;width:500px;max-width:92vw;max-height:88vh;overflow-y:auto;padding:26px;}
+  .modal::-webkit-scrollbar{width:4px;}
+  .modal::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px;}
+  .modal-title{font-size:16px;font-weight:600;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;}
+  .modal-close{width:28px;height:28px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:14px;}
+  .modal-close:hover{color:var(--text1);}
+  .form-group{margin-bottom:14px;}
+  .form-label{font-size:12px;color:var(--text2);margin-bottom:6px;display:block;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .form-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:9px 12px;font-size:13px;color:var(--text1);outline:none;transition:border-color 0.15s;}
+  .form-input:focus{border-color:var(--accent);}
+  .form-select{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:9px 12px;font-size:13px;color:var(--text1);outline:none;cursor:pointer;}
+  .form-select:focus{border-color:var(--accent);}
+  .modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
+  .btn-cancel{padding:9px 18px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text2);font-size:13px;cursor:pointer;}
+  .btn-cancel:hover{color:var(--text1);}
+  .btn-save{padding:9px 18px;background:var(--accent);border:none;border-radius:var(--radius-sm);color:white;font-size:13px;font-weight:500;cursor:pointer;}
+  .btn-save:hover{background:var(--accent2);}
+
+  /* Login */
+  .login-page{display:none;min-height:100vh;background:var(--bg);align-items:center;justify-content:center;}
+  .login-page.active{display:flex;}
+  .login-card{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:36px;width:400px;max-width:92vw;}
+  .login-title{font-size:22px;font-weight:700;margin-bottom:6px;}
+  .login-sub{font-size:13px;color:var(--text3);margin-bottom:24px;}
+  .role-tabs{display:flex;background:var(--bg3);border-radius:var(--radius-sm);padding:3px;margin-bottom:20px;}
+  .role-tab{flex:1;padding:7px;text-align:center;font-size:12px;border-radius:6px;cursor:pointer;color:var(--text3);transition:all 0.15s;}
+  .role-tab.active{background:var(--accent);color:white;font-weight:500;}
+  .login-btn{width:100%;height:44px;background:var(--accent);border:none;border-radius:var(--radius-sm);color:white;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;transition:background 0.15s;}
+  .login-btn:hover{background:var(--accent2);}
+  .divider{height:1px;background:var(--border);margin:16px 0;}
+
+  /* Toast */
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 18px;font-size:13px;z-index:999;display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:all 0.3s;pointer-events:none;}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .toast.success{border-left:3px solid var(--accentg);}
+  .toast.error{border-left:3px solid #ef4444;}
+  .toast.info{border-left:3px solid var(--accentb);}
+
+  /* Support tickets */
+  .ticket-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+  .ticket-row:last-child{border-bottom:none;}
+
+  /* Empty state */
+  .empty{text-align:center;padding:40px 20px;color:var(--text3);}
+  .empty i{font-size:36px;margin-bottom:12px;display:block;}
+  .empty p{font-size:13px;}
+</style>
+</head>
+<body>
+
+<!-- Login Page -->
+<div class="login-page active" id="loginPage">
+  <div class="login-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:28px;">
+      <div style="width:44px;height:44px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;">💪</div>
+      <div>
+        <div style="font-size:20px;font-weight:700;">FitZone</div>
+        <div style="font-size:11px;color:var(--text3);letter-spacing:0.5px;">GYM MANAGEMENT</div>
+      </div>
+    </div>
+    <div class="login-title">Welcome back</div>
+    <div class="login-sub">Sign in to your account to continue</div>
+    <div class="role-tabs">
+      <div class="role-tab active" onclick="setRole(this,'Admin')">Admin</div>
+      <div class="role-tab" onclick="setRole(this,'Trainer')">Trainer</div>
+      <div class="role-tab" onclick="setRole(this,'Member')">Member</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email address</label>
+      <input class="form-input" type="email" id="loginEmail" value="admin@fitzone.com" placeholder="Enter your email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" id="loginPass" value="••••••••" placeholder="Enter your password">
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer;">
+        <input type="checkbox" checked style="accent-color:var(--accent);"> Remember me
+      </label>
+      <span style="font-size:12px;color:var(--accent);cursor:pointer;">Forgot password?</span>
+    </div>
+    <button class="login-btn" onclick="enterDashboard()">Sign In →</button>
+    <div style="text-align:center;margin-top:16px;font-size:11px;color:var(--text3);">JWT-secured · Role-based access · SSL encrypted</div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div class="app" id="mainApp" style="display:none;">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">💪</div>
+      <div>
+        <div class="logo-text">FitZone</div>
+        <div class="logo-sub">GYM MANAGEMENT</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <div class="nav-label">Overview</div>
+        <div class="nav-item active" onclick="showPage('dashboard',this)"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+        <div class="nav-item" onclick="showPage('analytics',this)"><i class="ti ti-chart-bar"></i>Analytics</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Management</div>
+        <div class="nav-item" onclick="showPage('members',this)"><i class="ti ti-users"></i>Members</div>
+        <div class="nav-item" onclick="showPage('trainers',this)"><i class="ti ti-user-star"></i>Trainers</div>
+        <div class="nav-item" onclick="showPage('membership',this)"><i class="ti ti-id-badge"></i>Memberships</div>
+        <div class="nav-item" onclick="showPage('attendance',this)"><i class="ti ti-calendar-check"></i>Attendance</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Fitness</div>
+        <div class="nav-item" onclick="showPage('workout',this)"><i class="ti ti-barbell"></i>Workout Plans</div>
+        <div class="nav-item" onclick="showPage('diet',this)"><i class="ti ti-salad"></i>Diet Plans</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Finance</div>
+        <div class="nav-item" onclick="showPage('payments',this)"><i class="ti ti-credit-card"></i>Payments</div>
+        <div class="nav-item" onclick="showPage('reports',this)"><i class="ti ti-report-analytics"></i>Reports</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">System</div>
+        <div class="nav-item" onclick="showPage('notifications',this)" id="navNotif"><i class="ti ti-bell"></i>Notifications<span class="nav-badge" id="notifBadge">5</span></div>
+        <div class="nav-item" onclick="showPage('support',this)"><i class="ti ti-headset"></i>Support</div>
+        <div class="nav-item" onclick="showPage('settings',this)"><i class="ti ti-settings"></i>Settings</div>
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-card">
+        <div class="user-av" id="sidebarAv">JA</div>
+        <div style="flex:1;min-width:0;">
+          <div class="user-name" id="sidebarName">John Admin</div>
+          <div class="user-role" id="sidebarRole">Super Admin</div>
+        </div>
+        <i class="ti ti-logout" style="font-size:15px;color:var(--text3);cursor:pointer;" onclick="logout()" title="Logout"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="topbar">
+      <span class="page-title" id="pageTitle">Dashboard</span>
+      <span class="page-sub" id="pageSub">· Overview</span>
+      <div class="topbar-right">
+        <div class="search-bar">
+          <i class="ti ti-search"></i>
+          <input placeholder="Search members, trainers..." id="globalSearch" oninput="handleSearch(this.value)">
+        </div>
+        <div class="topbar-btn" onclick="showPage('notifications',document.querySelector('[onclick*=notifications]'))" title="Notifications">
+          <i class="ti ti-bell"></i><div class="dot" id="topDot"></div>
+        </div>
+        <button class="add-btn" onclick="openModal('addMemberModal')"><i class="ti ti-plus"></i>Add Member</button>
+      </div>
+    </div>
+
+    <div class="content" id="mainContent">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon orange"><i class="ti ti-users"></i></div>
+            <div class="stat-val" id="statTotal">524</div>
+            <div class="stat-label">Total Members</div>
+            <div class="stat-change up"><i class="ti ti-trending-up"></i> +12 this month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="ti ti-user-check"></i></div>
+            <div class="stat-val" id="statActive">487</div>
+            <div class="stat-label">Active Members</div>
+            <div class="stat-change up"><i class="ti ti-trending-up"></i> 93% active rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="ti ti-currency-dollar"></i></div>
+            <div class="stat-val">$52,840</div>
+            <div class="stat-label">Monthly Revenue</div>
+            <div class="stat-change up"><i class="ti ti-trending-up"></i> +8.2% vs last month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="ti ti-user-star"></i></div>
+            <div class="stat-val">25</div>
+            <div class="stat-label">Active Trainers</div>
+            <div class="stat-change up"><i class="ti ti-trending-up"></i> 95% retention rate</div>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Revenue Overview (2026)</div>
+              <span class="card-action" onclick="showPage('reports',null)">View report →</span>
+            </div>
+            <div class="rev-bars" id="revChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Attendance Today</div>
+              <span class="badge active" style="font-size:10px;">● Live</span>
+            </div>
+            <div class="ring-wrap">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#252532" stroke-width="11"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#f97316" stroke-width="11" stroke-dasharray="196 251" stroke-dashoffset="62" stroke-linecap="round"/>
+                <text x="50" y="55" text-anchor="middle" font-size="17" font-weight="600" fill="#f1f0f5">78%</text>
+              </svg>
+              <div>
+                <div class="ring-stat"><div class="ring-stat-label">Checked In</div><div class="ring-stat-val" style="color:var(--accentg)">380</div></div>
+                <div class="ring-stat"><div class="ring-stat-label">Expected</div><div class="ring-stat-val">487</div></div>
+                <div class="ring-stat"><div class="ring-stat-label">Absent</div><div class="ring-stat-val" style="color:#ef4444">107</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recent Members</div>
+              <span class="card-action" onclick="showPage('members',document.querySelector('[onclick*=members]'))">View all →</span>
+            </div>
+            <div id="dashRecentMembers"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Membership Breakdown</div>
+              <span class="card-action" onclick="showPage('analytics',null)">Details →</span>
+            </div>
+            <div id="dashBreakdown"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Top Trainers</div></div>
+            <div id="dashTrainers"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Recent Payments</div><span class="card-action" onclick="showPage('payments',null)">View all →</span></div>
+            <div id="dashPayments"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBERS -->
+      <div class="page" id="page-members">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Member Management</div>
+            <div class="section-sub" id="memberCount">524 total members registered</div>
+          </div>
+          <button class="add-btn" onclick="openModal('addMemberModal')"><i class="ti ti-plus"></i>Add Member</button>
+        </div>
+        <div class="card">
+          <div class="pill-row" id="memberFilterPills">
+            <div class="pill active" onclick="filterMembers('all',this)">All Members</div>
+            <div class="pill" onclick="filterMembers('active',this)">Active</div>
+            <div class="pill" onclick="filterMembers('expired',this)">Expired</div>
+            <div class="pill" onclick="filterMembers('pending',this)">Pending</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Plan</th><th>Start</th><th>Expiry</th><th>Trainer</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="memberTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRAINERS -->
+      <div class="page" id="page-trainers">
+        <div class="section-header">
+          <div><div class="section-title">Trainer Management</div><div class="section-sub">25 certified trainers on staff</div></div>
+          <button class="add-btn" onclick="openModal('addTrainerModal')"><i class="ti ti-plus"></i>Add Trainer</button>
+        </div>
+        <div class="stats-grid" style="margin-bottom:20px;">
+          <div class="stat-card"><div class="stat-icon green"><i class="ti ti-user-check"></i></div><div class="stat-val">25</div><div class="stat-label">Total Trainers</div></div>
+          <div class="stat-card"><div class="stat-icon orange"><i class="ti ti-users"></i></div><div class="stat-val">487</div><div class="stat-label">Assigned Members</div></div>
+          <div class="stat-card"><div class="stat-icon blue"><i class="ti ti-star"></i></div><div class="stat-val">4.8</div><div class="stat-label">Avg Rating</div></div>
+          <div class="stat-card"><div class="stat-icon purple"><i class="ti ti-currency-dollar"></i></div><div class="stat-val">$87K</div><div class="stat-label">Monthly Payroll</div></div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Trainer</th><th>Specialization</th><th>Experience</th><th>Members</th><th>Salary/Mo</th><th>Rating</th><th>Schedule</th><th>Actions</th></tr></thead>
+              <tbody id="trainerTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBERSHIP PLANS -->
+      <div class="page" id="page-membership">
+        <div class="section-header">
+          <div><div class="section-title">Membership Plans</div><div class="section-sub">Manage and configure subscription plans</div></div>
+          <button class="add-btn"><i class="ti ti-plus"></i>New Plan</button>
+        </div>
+        <div class="mem-plans">
+          <div class="mem-plan">
+            <div class="mem-plan-name">Monthly</div>
+            <div class="mem-plan-price">$49</div>
+            <div class="mem-plan-period">per month · 142 members</div>
+            <div class="mem-plan-features">
+              <div class="mem-feature"><i class="ti ti-check"></i>Full gym access</div>
+              <div class="mem-feature"><i class="ti ti-check"></i>Locker room</div>
+              <div class="mem-feature"><i class="ti ti-check"></i>Basic classes</div>
+              <div class="mem-feature"><i class="ti ti-x" style="color:#ef4444"></i>Personal trainer</div>
+            </div>
+            <button class="mem-enroll" onclick="showToast('Monthly plan selected','info')">Select Plan</button>
+          </div>
+          <div class="mem-plan">
+            <div class="mem-plan-name">Quarterly</div>
+            <div class="mem-plan-price">$129</div>
+            <div class="mem-plan-period">per 3 months · 185 members</div>
+            <div class="mem-plan-features">
+              <div class="mem-feature"><i class="ti ti-check"></i>Full gym access</div>
+              <div class="mem-feature"><i class="ti ti-check"></i>Locker room</div>
+              <div class="mem-feature"><i class="ti ti-check"></i>All classes</div>
+              <div class="mem-feature"><i class="ti ti-check"></i>1 PT session/mo</div>
+            </div>
+            <button class="mem-enroll" onclick="showToast('Quarterly plan selected','info')">Select Plan</button>
+          </div>
+          <div class="mem-plan featured">
+            <div style="font-size:10px;background:var(--accent);color:white;border-radius:10px;padding:2px 10px;display:inline-block;margin-bottom:8px;">⭐ Most Popular</div>
+            <div class="mem-plan-name">Half Year</div>
+            <div class="mem-plan-price">$229</div>
+            <div class="mem-plan-period">per 6 months · 124 members</div>
+            <div class="mem-plan-features">
+              <div class="mem-feature"><i class="ti ti-check"></i>Full gym access</div>
+              <div class="mem-feature"><i class="ti ti-check"></i>Locker room</div>
+              <div class="mem-feature"><i class="ti ti-check"></i>All classes</div>
+              <div class="mem-feature"><i class="ti ti-check"></i>3 PT sessions/mo</div>
+            </div>
+            <button class="mem-enroll" onclick="showToast('Half Year plan selected','info')">Select Plan</button>
+          </div>
+          <div class="mem-plan">
+            <div class="mem-plan-name">Annual</div>
+            <div class="mem-plan-price">$399</div>
+            <div class="mem-plan-period">per year · 73 members</div>
+            <div class="mem-plan-features">
+              <div class="mem-feature"><i class="ti ti-check"></i>Full gym access</div>
+              <div class="mem-feature"><i class="ti ti-check"></i>Locker room</div>
+              <div class="mem-feature"><i class="ti ti-check"></i>All classes</div>
+              <div class="mem-feature"><i class="ti ti-check"></i>Unlimited PT sessions</div>
+            </div>
+            <button class="mem-enroll" onclick="showToast('Annual plan selected','info')">Select Plan</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚠️ Expiry Alerts</div>
+            <span class="card-action" onclick="sendBulkReminder()">Send All Reminders</span>
+          </div>
+          <div id="expiryAlerts"></div>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE -->
+      <div class="page" id="page-attendance">
+        <div class="section-header">
+          <div><div class="section-title">Attendance Management</div><div class="section-sub">June 2026 — Daily check-in tracking</div></div>
+          <span style="font-size:12px;color:var(--text3);" id="attLiveCount">Today: 380 / 487 checked in</span>
+        </div>
+        <div class="check-in-form">
+          <i class="ti ti-scan" style="font-size:22px;color:var(--accent);"></i>
+          <input placeholder="Enter member ID or scan QR card..." id="checkInInput" onkeypress="if(event.key==='Enter')doCheckIn()">
+          <button class="check-in-btn" onclick="doCheckIn()"><i class="ti ti-check"></i>Check In</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">June 2026 Calendar</div>
+              <span style="font-size:11px;color:var(--text3);">Monthly overview</span>
+            </div>
+            <div class="att-grid" id="attCalendar"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Today's Check-Ins</div>
+              <span class="badge active">● Live</span>
+            </div>
+            <div id="todayCheckIns"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px;">
+          <div class="card-header"><div class="card-title">Weekly Attendance Summary</div></div>
+          <div id="attWeekSummary"></div>
+        </div>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div class="page" id="page-payments">
+        <div class="section-header">
+          <div><div class="section-title">Payment Management</div><div class="section-sub">Revenue and transaction tracking</div></div>
+          <button class="add-btn" onclick="showToast('Invoice generated successfully','success')"><i class="ti ti-file-invoice"></i>Generate Invoice</button>
+        </div>
+        <div class="stats-grid" style="margin-bottom:20px;">
+          <div class="stat-card"><div class="stat-icon green"><i class="ti ti-currency-dollar"></i></div><div class="stat-val">$52,840</div><div class="stat-label">Monthly Revenue</div><div class="stat-change up"><i class="ti ti-trending-up"></i> +8.2%</div></div>
+          <div class="stat-card"><div class="stat-icon orange"><i class="ti ti-clock"></i></div><div class="stat-val">$4,320</div><div class="stat-label">Pending Payments</div><div class="stat-change down"><i class="ti ti-alert-circle"></i> 18 members</div></div>
+          <div class="stat-card"><div class="stat-icon blue"><i class="ti ti-check"></i></div><div class="stat-val">$48,520</div><div class="stat-label">Collected</div><div class="stat-change up"><i class="ti ti-trending-up"></i> 91.8% rate</div></div>
+          <div class="stat-card"><div class="stat-icon purple"><i class="ti ti-calendar"></i></div><div class="stat-val">$634K</div><div class="stat-label">Annual YTD</div><div class="stat-change up"><i class="ti ti-trending-up"></i> On track</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Transaction History</div>
+            <span class="card-action" onclick="showToast('CSV exported to downloads','success')">⬇ Export CSV</span>
+          </div>
+          <div class="pill-row" id="payPills">
+            <div class="pill active" onclick="filterPayments('all',this)">All</div>
+            <div class="pill" onclick="filterPayments('paid',this)">Paid</div>
+            <div class="pill" onclick="filterPayments('pending',this)">Pending</div>
+            <div class="pill" onclick="filterPayments('refunded',this)">Refunded</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Member</th><th>Plan</th><th>Amount</th><th>Date</th><th>Method</th><th>Status</th><th>Invoice</th></tr></thead>
+              <tbody id="paymentTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- WORKOUT PLANS -->
+      <div class="page" id="page-workout">
+        <div class="section-header">
+          <div><div class="section-title">Workout Plans</div><div class="section-sub">Create and assign training programs</div></div>
+          <button class="add-btn" onclick="showToast('Create plan coming soon','info')"><i class="ti ti-plus"></i>Create Plan</button>
+        </div>
+        <div class="pill-row">
+          <div class="pill active" onclick="filterWorkout('all',this)">All Plans</div>
+          <div class="pill" onclick="filterWorkout('Strength',this)">Strength</div>
+          <div class="pill" onclick="filterWorkout('HIIT',this)">HIIT</div>
+          <div class="pill" onclick="filterWorkout('Cardio',this)">Cardio</div>
+          <div class="pill" onclick="filterWorkout('Yoga',this)">Yoga</div>
+        </div>
+        <div class="plan-grid" id="workoutPlans"></div>
+      </div>
+
+      <!-- DIET PLANS -->
+      <div class="page" id="page-diet">
+        <div class="section-header">
+          <div><div class="section-title">Diet Plans</div><div class="section-sub">Nutrition and meal tracking</div></div>
+          <button class="add-btn" onclick="showToast('Create diet plan coming soon','info')"><i class="ti ti-plus"></i>Create Plan</button>
+        </div>
+        <div class="pill-row">
+          <div class="pill active" onclick="filterDiet('all',this)">All Plans</div>
+          <div class="pill" onclick="filterDiet('Weight Loss',this)">Weight Loss</div>
+          <div class="pill" onclick="filterDiet('Muscle Gain',this)">Muscle Gain</div>
+          <div class="pill" onclick="filterDiet('Keto',this)">Keto</div>
+          <div class="pill" onclick="filterDiet('Vegan',this)">Vegan</div>
+        </div>
+        <div class="plan-grid" id="dietPlans"></div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="page" id="page-analytics">
+        <div class="section-header">
+          <div><div class="section-title">Analytics & Insights</div><div class="section-sub">Performance metrics and trends</div></div>
+          <button class="add-btn" onclick="showToast('Report exported','success')"><i class="ti ti-download"></i>Export Report</button>
+        </div>
+        <div class="stats-grid" style="margin-bottom:20px;">
+          <div class="stat-card"><div class="stat-icon orange"><i class="ti ti-trending-up"></i></div><div class="stat-val">95%</div><div class="stat-label">Retention Rate</div><div class="stat-change up"><i class="ti ti-trending-up"></i> +2% vs last yr</div></div>
+          <div class="stat-card"><div class="stat-icon green"><i class="ti ti-users"></i></div><div class="stat-val">+48</div><div class="stat-label">New This Month</div><div class="stat-change up"><i class="ti ti-trending-up"></i> Best in 2026</div></div>
+          <div class="stat-card"><div class="stat-icon blue"><i class="ti ti-clock"></i></div><div class="stat-val">1.8h</div><div class="stat-label">Avg Session</div><div class="stat-change up"><i class="ti ti-trending-up"></i> +12 min vs May</div></div>
+          <div class="stat-card"><div class="stat-icon purple"><i class="ti ti-star"></i></div><div class="stat-val">4.9</div><div class="stat-label">Satisfaction</div><div class="stat-change up"><i class="ti ti-trending-up"></i> 847 ratings</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Membership Distribution</div></div>
+            <div id="analyticsBreakdown"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Top Trainer Performance</div></div>
+            <div id="trainerPerf"></div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Peak Hours (Today)</div></div>
+            <div id="peakHours"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Revenue by Plan</div></div>
+            <div id="analyticsRevPlan"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="page" id="page-notifications">
+        <div class="section-header">
+          <div><div class="section-title">Notifications</div><div class="section-sub" id="notifSubTitle">5 unread alerts</div></div>
+          <span class="card-action" style="font-size:13px;" onclick="markAllRead()">✓ Mark all read</span>
+        </div>
+        <div class="card" id="notifList" style="padding:0 18px;"></div>
+      </div>
+
+      <!-- SUPPORT -->
+      <div class="page" id="page-support">
+        <div class="section-header"><div><div class="section-title">Contact & Support</div><div class="section-sub">Help center and ticket management</div></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Submit Support Request</div></div>
+            <div class="form-group"><label class="form-label">Subject</label><input class="form-input" id="ticketSubject" placeholder="Describe your issue briefly..."></div>
+            <div class="form-group"><label class="form-label">Category</label>
+              <select class="form-select" id="ticketCat">
+                <option>Billing</option><option>Technical</option><option>Membership</option><option>Equipment</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Priority</label>
+              <select class="form-select" id="ticketPri">
+                <option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Message</label><textarea class="form-input" id="ticketMsg" style="width:100%;height:100px;resize:none;" placeholder="Provide detailed information..."></textarea></div>
+            <button class="add-btn" style="width:100%;justify-content:center;height:40px;" onclick="submitTicket()">Submit Request</button>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Open Tickets</div><span class="card-action" onclick="showToast('Ticket report exported','success')">Export</span></div>
+            <div id="supportTickets"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="section-header"><div><div class="section-title">Settings</div><div class="section-sub">System configuration and preferences</div></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Gym Profile</div></div>
+            <div class="form-group"><label class="form-label">Gym Name</label><input class="form-input" value="FitZone Gym" id="gymName"></div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" value="admin@fitzone.com" id="gymEmail"></div>
+            <div class="form-group"><label class="form-label">Phone</label><input class="form-input" value="+1 (555) 123-4567" id="gymPhone"></div>
+            <div class="form-group"><label class="form-label">Address</label><input class="form-input" value="123 Fitness Ave, NY 10001" id="gymAddr"></div>
+            <div class="form-group"><label class="form-label">Website</label><input class="form-input" value="https://fitzonegym.com" id="gymWeb"></div>
+            <button class="btn-save" style="width:100%;padding:10px;" onclick="saveSettings()">Save Changes</button>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">System Preferences</div></div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:13px;">Email Notifications</span><input type="checkbox" checked style="accent-color:var(--accent);width:16px;height:16px;" id="pref1"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:13px;">SMS Alerts</span><input type="checkbox" checked style="accent-color:var(--accent);width:16px;height:16px;" id="pref2"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:13px;">Auto Renewal Reminders</span><input type="checkbox" checked style="accent-color:var(--accent);width:16px;height:16px;" id="pref3"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:13px;">2FA Authentication</span><input type="checkbox" style="accent-color:var(--accent);width:16px;height:16px;" id="pref4"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:13px;">Dark Mode</span><input type="checkbox" checked style="accent-color:var(--accent);width:16px;height:16px;" id="pref5"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:13px;">Weekly Report Email</span><input type="checkbox" checked style="accent-color:var(--accent);width:16px;height:16px;" id="pref6"></div>
+              <div class="divider"></div>
+              <div class="form-group"><label class="form-label">Currency</label><select class="form-select"><option>USD ($)</option><option>EUR (€)</option><option>GBP (£)</option><option>PKR (₨)</option></select></div>
+              <div class="form-group"><label class="form-label">Timezone</label><select class="form-select"><option>America/New_York</option><option>America/Los_Angeles</option><option>Europe/London</option><option>Asia/Karachi</option></select></div>
+              <button class="btn-save" style="width:100%;padding:10px;" onclick="saveSettings()">Save Preferences</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="page-reports">
+        <div class="section-header">
+          <div><div class="section-title">Reports</div><div class="section-sub">Detailed statistics and analytics exports</div></div>
+          <button class="add-btn" onclick="showToast('All reports exported','success')"><i class="ti ti-download"></i>Export All</button>
+        </div>
+        <div class="stats-grid" style="margin-bottom:20px;">
+          <div class="stat-card"><div class="stat-icon orange"><i class="ti ti-currency-dollar"></i></div><div class="stat-val">$52,840</div><div class="stat-label">Revenue — June</div></div>
+          <div class="stat-card"><div class="stat-icon green"><i class="ti ti-users"></i></div><div class="stat-val">524</div><div class="stat-label">Total Members</div></div>
+          <div class="stat-card"><div class="stat-icon blue"><i class="ti ti-chart-bar"></i></div><div class="stat-val">78%</div><div class="stat-label">Avg Attendance</div></div>
+          <div class="stat-card"><div class="stat-icon purple"><i class="ti ti-user-star"></i></div><div class="stat-val">4.8★</div><div class="stat-label">Trainer Avg</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-header"><div class="card-title">Revenue by Plan</div><span class="card-action" onclick="showToast('PDF downloaded','success')">⬇ PDF</span></div><div id="revByPlan"></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Monthly Statistics (2026)</div><span class="card-action" onclick="showToast('CSV downloaded','success')">⬇ CSV</span></div><div id="monthlyStats"></div></div>
+        </div>
+      </div>
+
+    </div><!-- end content -->
+  </div><!-- end main -->
+</div><!-- end app -->
+
+<!-- ADD MEMBER MODAL -->
+<div class="modal-overlay" id="addMemberModal">
+  <div class="modal">
+    <div class="modal-title">Add New Member <div class="modal-close" onclick="closeModal('addMemberModal')"><i class="ti ti-x"></i></div></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Full Name *</label><input class="form-input" id="nm_name" placeholder="John Smith"></div>
+      <div class="form-group"><label class="form-label">Email *</label><input class="form-input" id="nm_email" placeholder="john@email.com" type="email"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="nm_phone" placeholder="+1 (555) 000-0000"></div>
+      <div class="form-group"><label class="form-label">Gender</label><select class="form-select" id="nm_gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Date of Birth</label><input class="form-input" id="nm_dob" type="date"></div>
+      <div class="form-group"><label class="form-label">Membership Plan *</label>
+        <select class="form-select" id="nm_plan">
+          <option value="Monthly">Monthly — $49</option>
+          <option value="Quarterly">Quarterly — $129</option>
+          <option value="Half Year">Half Year — $229</option>
+          <option value="Annual">Annual — $399</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Start Date</label><input class="form-input" id="nm_start" type="date"></div>
+      <div class="form-group"><label class="form-label">Assigned Trainer</label>
+        <select class="form-select" id="nm_trainer">
+          <option>Marcus Johnson</option><option>Sarah Williams</option><option>David Chen</option>
+          <option>Emma Rodriguez</option><option>Kevin Park</option><option>Lisa Turner</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="nm_address" placeholder="123 Main St, City, State 00000"></div>
+    <div class="form-group"><label class="form-label">Health Notes</label><textarea class="form-input" id="nm_notes" style="width:100%;height:70px;resize:none;" placeholder="Any medical conditions or special requirements..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('addMemberModal')">Cancel</button>
+      <button class="btn-save" onclick="saveMember()">Save Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TRAINER MODAL -->
+<div class="modal-overlay" id="addTrainerModal">
+  <div class="modal">
+    <div class="modal-title">Add New Trainer <div class="modal-close" onclick="closeModal('addTrainerModal')"><i class="ti ti-x"></i></div></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Full Name *</label><input class="form-input" id="nt_name" placeholder="Jane Smith"></div>
+      <div class="form-group"><label class="form-label">Email *</label><input class="form-input" id="nt_email" placeholder="trainer@fitzone.com" type="email"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="nt_phone" placeholder="+1 (555) 000-0000"></div>
+      <div class="form-group"><label class="form-label">Specialization</label>
+        <select class="form-select" id="nt_spec">
+          <option>Strength & Conditioning</option><option>HIIT & Cardio</option><option>Yoga & Flexibility</option>
+          <option>Nutrition & Diet</option><option>Bodybuilding</option><option>Pilates & Core</option><option>CrossFit</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Experience (years)</label><input class="form-input" id="nt_exp" type="number" placeholder="5"></div>
+      <div class="form-group"><label class="form-label">Monthly Salary ($)</label><input class="form-input" id="nt_salary" type="number" placeholder="3500"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Certification</label><input class="form-input" id="nt_cert" placeholder="NASM, ACE, ACSM..."></div>
+      <div class="form-group"><label class="form-label">Availability</label>
+        <select class="form-select" id="nt_avail"><option>Full Time</option><option>Part Time</option><option>Weekends Only</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('addTrainerModal')">Cancel</button>
+      <button class="btn-save" onclick="saveTrainer()">Save Trainer</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW MEMBER MODAL -->
+<div class="modal-overlay" id="viewMemberModal">
+  <div class="modal">
+    <div class="modal-title">Member Details <div class="modal-close" onclick="closeModal('viewMemberModal')"><i class="ti ti-x"></i></div></div>
+    <div id="viewMemberContent"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('viewMemberModal')">Close</button>
+      <button class="btn-save" onclick="closeModal('viewMemberModal');showToast('Member updated','success')">Edit & Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="ti ti-check" id="toastIcon"></i><span id="toastMsg"></span></div>
+
+<script>
+// ===== DATA =====
+let members = [
+  {id:'M001',name:'Alex Thompson',email:'alex.t@email.com',phone:'+1-555-0101',gender:'Male',plan:'Annual',start:'Jan 15, 2026',end:'Jan 15, 2027',status:'active',trainer:'Marcus Johnson',color:'#f97316',address:'45 Oak St, NY'},
+  {id:'M002',name:'Sarah Mitchell',email:'sarah.m@email.com',phone:'+1-555-0102',gender:'Female',plan:'Monthly',start:'May 1, 2026',end:'Jun 1, 2026',status:'expired',trainer:'Sarah Williams',color:'#a855f7',address:'12 Maple Ave, NY'},
+  {id:'M003',name:'James Rodriguez',email:'james.r@email.com',phone:'+1-555-0103',gender:'Male',plan:'Half Year',start:'Mar 10, 2026',end:'Sep 10, 2026',status:'active',trainer:'David Chen',color:'#3b82f6',address:'88 Pine Rd, NY'},
+  {id:'M004',name:'Emily Chen',email:'emily.c@email.com',phone:'+1-555-0104',gender:'Female',plan:'Quarterly',start:'Apr 20, 2026',end:'Jul 20, 2026',status:'active',trainer:'Emma Rodriguez',color:'#22c55e',address:'23 Elm St, NY'},
+  {id:'M005',name:'Michael Brown',email:'michael.b@email.com',phone:'+1-555-0105',gender:'Male',plan:'Annual',start:'Feb 1, 2026',end:'Feb 1, 2027',status:'active',trainer:'Kevin Park',color:'#ef4444',address:'67 Cedar Blvd, NY'},
+  {id:'M006',name:'Olivia Johnson',email:'olivia.j@email.com',phone:'+1-555-0106',gender:'Female',plan:'Monthly',start:'Jun 1, 2026',end:'Jul 1, 2026',status:'pending',trainer:'Lisa Turner',color:'#eab308',address:'34 Birch Ln, NY'},
+  {id:'M007',name:'David Wilson',email:'david.w@email.com',phone:'+1-555-0107',gender:'Male',plan:'Half Year',start:'Dec 1, 2025',end:'Jun 1, 2026',status:'expired',trainer:'Marcus Johnson',color:'#f97316',address:'90 Spruce Way, NY'},
+  {id:'M008',name:'Jessica Davis',email:'jessica.d@email.com',phone:'+1-555-0108',gender:'Female',plan:'Quarterly',start:'May 10, 2026',end:'Aug 10, 2026',status:'active',trainer:'Sarah Williams',color:'#a855f7',address:'15 Walnut St, NY'},
+  {id:'M009',name:'Ryan Martinez',email:'ryan.m@email.com',phone:'+1-555-0109',gender:'Male',plan:'Annual',start:'Jan 5, 2026',end:'Jan 5, 2027',status:'active',trainer:'David Chen',color:'#3b82f6',address:'52 Ash Ct, NY'},
+  {id:'M010',name:'Mia Anderson',email:'mia.a@email.com',phone:'+1-555-0110',gender:'Female',plan:'Monthly',start:'Jun 5, 2026',end:'Jul 5, 2026',status:'active',trainer:'Emma Rodriguez',color:'#22c55e',address:'8 Poplar Dr, NY'},
+  {id:'M011',name:'Tyler Scott',email:'tyler.s@email.com',phone:'+1-555-0111',gender:'Male',plan:'Quarterly',start:'Mar 15, 2026',end:'Jun 15, 2026',status:'expired',trainer:'Kevin Park',color:'#ef4444',address:'101 Hickory Rd, NY'},
+  {id:'M012',name:'Sophia Lee',email:'sophia.l@email.com',phone:'+1-555-0112',gender:'Female',plan:'Half Year',start:'Feb 20, 2026',end:'Aug 20, 2026',status:'active',trainer:'Lisa Turner',color:'#eab308',address:'27 Willow Ave, NY'},
+  {id:'M013',name:'Ethan Harris',email:'ethan.h@email.com',phone:'+1-555-0113',gender:'Male',plan:'Annual',start:'Nov 10, 2025',end:'Nov 10, 2026',status:'active',trainer:'Marcus Johnson',color:'#f97316',address:'63 Magnolia Blvd, NY'},
+  {id:'M014',name:'Ava Clark',email:'ava.c@email.com',phone:'+1-555-0114',gender:'Female',plan:'Monthly',start:'Jun 8, 2026',end:'Jul 8, 2026',status:'pending',trainer:'Sarah Williams',color:'#a855f7',address:'44 Chestnut St, NY'},
+  {id:'M015',name:'Noah Walker',email:'noah.w@email.com',phone:'+1-555-0115',gender:'Male',plan:'Quarterly',start:'Apr 1, 2026',end:'Jul 1, 2026',status:'active',trainer:'David Chen',color:'#3b82f6',address:'79 Sycamore Ln, NY'},
+];
+
+let trainers = [
+  {id:'T001',name:'Marcus Johnson',spec:'Strength & Conditioning',exp:'8 yrs',members:24,salary:'$4,200',rating:'4.9',color:'#f97316',cert:'NASM, CSCS',avail:'Full Time',schedule:'Mon-Fri 6AM-2PM'},
+  {id:'T002',name:'Sarah Williams',spec:'Yoga & Flexibility',exp:'6 yrs',members:18,salary:'$3,800',rating:'4.8',color:'#a855f7',cert:'RYT-500, ACE',avail:'Full Time',schedule:'Mon-Sat 8AM-4PM'},
+  {id:'T003',name:'David Chen',spec:'HIIT & Cardio',exp:'5 yrs',members:21,salary:'$3,600',rating:'4.7',color:'#3b82f6',cert:'ACE, ACSM',avail:'Full Time',schedule:'Tue-Sat 7AM-3PM'},
+  {id:'T004',name:'Emma Rodriguez',spec:'Nutrition & Diet',exp:'9 yrs',members:15,salary:'$4,500',rating:'5.0',color:'#22c55e',cert:'RD, NASM',avail:'Full Time',schedule:'Mon-Fri 9AM-5PM'},
+  {id:'T005',name:'Kevin Park',spec:'Bodybuilding',exp:'11 yrs',members:27,salary:'$5,000',rating:'4.9',color:'#ef4444',cert:'IFBB, NASM',avail:'Full Time',schedule:'Mon-Fri 6AM-2PM'},
+  {id:'T006',name:'Lisa Turner',spec:'Pilates & Core',exp:'4 yrs',members:12,salary:'$3,400',rating:'4.6',color:'#eab308',cert:'PMA, ACE',avail:'Part Time',schedule:'Mon/Wed/Fri 10AM-6PM'},
+  {id:'T007',name:'Chris Morgan',spec:'CrossFit',exp:'7 yrs',members:19,salary:'$4,100',rating:'4.8',color:'#14b8a6',cert:'CF-L2, NASM',avail:'Full Time',schedule:'Mon-Sat 5AM-1PM'},
+  {id:'T008',name:'Priya Patel',spec:'Zumba & Dance',exp:'5 yrs',members:22,salary:'$3,700',rating:'4.7',color:'#ec4899',cert:'ZUMBA, ACE',avail:'Full Time',schedule:'Tue-Sat 11AM-7PM'},
+];
+
+let payments = [
+  {id:'INV-1001',member:'Alex Thompson',plan:'Annual',amount:399,date:'Jun 1, 2026',method:'Credit Card',status:'paid'},
+  {id:'INV-1002',member:'Emily Chen',plan:'Quarterly',amount:129,date:'May 30, 2026',method:'Stripe',status:'paid'},
+  {id:'INV-1003',member:'James Rodriguez',plan:'Half Year',amount:229,date:'May 28, 2026',method:'Bank Transfer',status:'paid'},
+  {id:'INV-1004',member:'Michael Brown',plan:'Annual',amount:399,date:'May 25, 2026',method:'Credit Card',status:'paid'},
+  {id:'INV-1005',member:'Olivia Johnson',plan:'Monthly',amount:49,date:'Jun 1, 2026',method:'Cash',status:'pending'},
+  {id:'INV-1006',member:'Sarah Mitchell',plan:'Monthly',amount:49,date:'May 20, 2026',method:'Cash',status:'paid'},
+  {id:'INV-1007',member:'David Wilson',plan:'Half Year',amount:229,date:'Jun 5, 2026',method:'Pending',status:'pending'},
+  {id:'INV-1008',member:'Jessica Davis',plan:'Quarterly',amount:129,date:'May 10, 2026',method:'Stripe',status:'paid'},
+  {id:'INV-1009',member:'Ryan Martinez',plan:'Annual',amount:399,date:'Jan 5, 2026',method:'Bank Transfer',status:'paid'},
+  {id:'INV-1010',member:'Mia Anderson',plan:'Monthly',amount:49,date:'Jun 5, 2026',method:'Credit Card',status:'paid'},
+  {id:'INV-1011',member:'Tyler Scott',plan:'Quarterly',amount:129,date:'Mar 15, 2026',method:'Stripe',status:'refunded'},
+  {id:'INV-1012',member:'Sophia Lee',plan:'Half Year',amount:229,date:'Feb 20, 2026',method:'Bank Transfer',status:'paid'},
+  {id:'INV-1013',member:'Ava Clark',plan:'Monthly',amount:49,date:'Jun 8, 2026',method:'Pending',status:'pending'},
+  {id:'INV-1014',member:'Noah Walker',plan:'Quarterly',amount:129,date:'Apr 1, 2026',method:'Credit Card',status:'paid'},
+];
+
+const workoutPlans = [
+  {tag:'Strength',tagColor:'#3b82f6',tagBg:'rgba(59,130,246,0.15)',name:'Beginner Strength',meta:'4 days/week · 45 min · Beginner',assigned:48,exercises:['Squats 3×10','Bench Press 3×8','Deadlifts 3×6','Pull-ups 3×8','Rows 3×10']},
+  {tag:'HIIT',tagColor:'#f97316',tagBg:'rgba(249,115,22,0.15)',name:'Fat Burn HIIT',meta:'5 days/week · 30 min · Intermediate',assigned:72,exercises:['Burpees 4×15','Jump Squats 3×20','Mountain Climbers 3×30s','Box Jumps 3×12','Sprint Intervals 8×30s']},
+  {tag:'Cardio',tagColor:'#22c55e',tagBg:'rgba(34,197,94,0.15)',name:'Endurance Builder',meta:'6 days/week · 60 min · All levels',assigned:35,exercises:['Treadmill 20 min','Cycling 15 min','Rowing 10 min','Stair Climber 10 min','Cool-down stretch 5 min']},
+  {tag:'Yoga',tagColor:'#a855f7',tagBg:'rgba(168,85,247,0.15)',name:'Flexibility Flow',meta:'3 days/week · 45 min · All levels',assigned:61,exercises:['Sun Salutation 5 rounds','Warrior I & II','Downward Dog','Child\'s Pose','Pigeon Pose']},
+  {tag:'Powerlifting',tagColor:'#ef4444',tagBg:'rgba(239,68,68,0.15)',name:'Power Program',meta:'4 days/week · 60 min · Advanced',assigned:29,exercises:['Deadlift 5×5','Squat 5×5','Bench Press 5×5','OHP 4×8','Accessory work']},
+  {tag:'Core',tagColor:'#eab308',tagBg:'rgba(234,179,8,0.15)',name:'Core & Stability',meta:'5 days/week · 20 min · All levels',assigned:54,exercises:['Plank 3×60s','Crunches 3×25','Russian Twists 3×20','Leg Raises 3×15','Dead Bug 3×12']},
+];
+
+const dietPlans = [
+  {tag:'Weight Loss',tagColor:'#22c55e',tagBg:'rgba(34,197,94,0.15)',name:'Lean Cut Plan',meta:'1,600 cal/day · High Protein · 89 assigned',exercises:['Breakfast: Oats + whey + berries','Lunch: Grilled chicken + salad','Snack: Greek yogurt + almonds','Dinner: Salmon + steamed veggies','Evening: Casein protein shake']},
+  {tag:'Muscle Gain',tagColor:'#3b82f6',tagBg:'rgba(59,130,246,0.15)',name:'Bulk Up Plan',meta:'3,200 cal/day · High Carb · 67 assigned',exercises:['Breakfast: 6 eggs + oats + banana','Lunch: Beef steak + pasta','Snack: Mass gainer + peanut butter','Dinner: Chicken breast + sweet potato','Pre-bed: Cottage cheese + nuts']},
+  {tag:'Maintain',tagColor:'#a855f7',tagBg:'rgba(168,85,247,0.15)',name:'Balanced Nutrition',meta:'2,200 cal/day · Balanced · 112 assigned',exercises:['Breakfast: Smoothie bowl','Lunch: Quinoa + turkey + veggies','Snack: Nuts + mixed fruits','Dinner: Baked salmon + brown rice','Evening: Herbal tea + small fruit']},
+  {tag:'Keto',tagColor:'#f97316',tagBg:'rgba(249,115,22,0.15)',name:'Keto Program',meta:'1,800 cal/day · <20g Carbs · 43 assigned',exercises:['Breakfast: Avocado + scrambled eggs','Lunch: Chicken thigh + cheese salad','Snack: Almonds + cheese cubes','Dinner: Ribeye steak + broccoli','Evening: Keto electrolyte drink']},
+  {tag:'Vegan',tagColor:'#22c55e',tagBg:'rgba(34,197,94,0.15)',name:'Plant-Based Plan',meta:'2,000 cal/day · Plant Based · 38 assigned',exercises:['Breakfast: Tofu scramble + toast','Lunch: Lentil soup + whole grain bread','Snack: Hummus + raw veggies','Dinner: Tempeh stir-fry + brown rice','Evening: Plant protein smoothie']},
+  {tag:'Diabetic',tagColor:'#eab308',tagBg:'rgba(234,179,8,0.15)',name:'Glycemic Control',meta:'1,900 cal/day · Low GI · 27 assigned',exercises:['Breakfast: Whole grain cereal + milk','Lunch: Turkey breast + leafy greens','Snack: Apple + peanut butter','Dinner: Grilled tilapia + roasted veggies','Snack: Small handful of walnuts']},
+];
+
+const notifications = [
+  {icon:'ti-alert-circle',iconBg:'rgba(239,68,68,0.15)',iconColor:'#ef4444',title:'Membership Expiry Alert',sub:'Sarah Mitchell\'s membership expired on Jun 1, 2026. Send a renewal reminder to prevent churn.',time:'2 hours ago',read:false},
+  {icon:'ti-credit-card',iconBg:'rgba(234,179,8,0.15)',iconColor:'#eab308',title:'Payment Pending — Olivia Johnson',sub:'Olivia Johnson has a pending payment of $49 for the Monthly plan. Payment was due Jun 1.',time:'4 hours ago',read:false},
+  {icon:'ti-user-plus',iconBg:'rgba(34,197,94,0.15)',iconColor:'#22c55e',title:'New Member Registration',sub:'Jessica Davis registered and completed payment for the Quarterly plan ($129). Assigned to Sarah Williams.',time:'Yesterday, 3:14 PM',read:false},
+  {icon:'ti-bell',iconBg:'rgba(168,85,247,0.15)',iconColor:'#a855f7',title:'Auto-Reminder Sent',sub:'Renewal reminders sent to 8 members whose memberships expire within 7 days. 3 have already renewed.',time:'Yesterday, 9:00 AM',read:false},
+  {icon:'ti-report-analytics',iconBg:'rgba(59,130,246,0.15)',iconColor:'#3b82f6',title:'Monthly Report Ready',sub:'May 2026 revenue report is ready. Total: $48,300 — up 8.2% from April. Click to view full report.',time:'Jun 1, 2026',read:false},
+  {icon:'ti-user-check',iconBg:'rgba(34,197,94,0.15)',iconColor:'#22c55e',title:'New Trainer Onboarded',sub:'Chris Morgan (CrossFit, CF-L2) has completed onboarding and is now available for member assignments.',time:'May 30, 2026',read:true},
+  {icon:'ti-tool',iconBg:'rgba(249,115,22,0.15)',iconColor:'#f97316',title:'Equipment Maintenance Due',sub:'Treadmill #3 and Rowing Machine #2 are due for scheduled maintenance. Contact facilities team.',time:'May 29, 2026',read:true},
+];
+
+let tickets = [
+  {id:'#1042',subject:'Billing issue — possible double charge',cat:'Billing',status:'open',priority:'high',date:'Jun 8, 2026'},
+  {id:'#1041',subject:'Unable to book personal trainer session online',cat:'Technical',status:'in-progress',priority:'medium',date:'Jun 6, 2026'},
+  {id:'#1040',subject:'Request for locker room key replacement',cat:'Membership',status:'open',priority:'low',date:'Jun 4, 2026'},
+  {id:'#1039',subject:'Locker room access card stopped working',cat:'Technical',status:'resolved',priority:'low',date:'Jun 1, 2026'},
+  {id:'#1038',subject:'Query about upgrading plan mid-term',cat:'Membership',status:'resolved',priority:'medium',date:'May 28, 2026'},
+];
+
+const revData = [{m:'Jan',v:38200},{m:'Feb',v:41500},{m:'Mar',v:39800},{m:'Apr',v:44100},{m:'May',v:48300},{m:'Jun',v:52840}];
+
+// ===== PAGE ROUTING =====
+const pageTitles={dashboard:'Dashboard',members:'Member Management',trainers:'Trainer Management',membership:'Memberships',attendance:'Attendance',payments:'Payments',workout:'Workout Plans',diet:'Diet Plans',analytics:'Analytics',notifications:'Notifications',support:'Support',settings:'Settings',reports:'Reports'};
+const pageSubs={dashboard:'· Overview',members:'· 524 members',trainers:'· 25 trainers',membership:'· Plans & renewal',attendance:'· Check-in system',payments:'· Revenue tracking',workout:'· Training programs',diet:'· Nutrition plans',analytics:'· Insights',notifications:'· Alerts',support:'· Help center',settings:'· Configuration',reports:'· Statistics'};
+
+function showPage(id,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);
+  if(pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+  document.getElementById('pageTitle').textContent=pageTitles[id]||id;
+  document.getElementById('pageSub').textContent=pageSubs[id]||'';
+}
+
+// ===== LOGIN =====
+let currentRole='Admin';
+function setRole(el,role){
+  document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentRole=role;
+}
+function enterDashboard(){
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('mainApp').style.display='flex';
+  document.getElementById('sidebarRole').textContent=currentRole==='Admin'?'Super Admin':currentRole;
+  document.getElementById('nm_start').value=new Date().toISOString().split('T')[0];
+  initAll();
+}
+function logout(){
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('loginPage').style.display='flex';
+}
+
+// ===== INIT =====
+function initAll(){
+  initDashboard();
+  initMembers();
+  initTrainers();
+  initAttendance();
+  initPayments();
+  renderPlanCards(workoutPlans,'workoutPlans');
+  renderPlanCards(dietPlans,'dietPlans');
+  initAnalytics();
+  initMembership();
+  initNotifications();
+  initSupport();
+  initReports();
+}
+
+// ===== DASHBOARD =====
+function initDashboard(){
+  // Revenue chart
+  const rc=document.getElementById('revChart');
+  const max=Math.max(...revData.map(r=>r.v));
+  rc.innerHTML=revData.map((r,i)=>`
+    <div class="rev-bar-wrap">
+      <div style="font-size:9px;color:var(--text2);margin-bottom:4px;">$${Math.round(r.v/1000)}K</div>
+      <div class="rev-bar" style="height:${Math.round(r.v/max*100)}px;background:${i===5?'var(--accent)':'var(--bg4)'};" title="${r.m}: $${r.v.toLocaleString()}"></div>
+      <div style="font-size:9px;color:var(--text3);margin-top:4px;">${r.m}</div>
+    </div>`).join('');
+
+  // Recent members
+  const rm=document.getElementById('dashRecentMembers');
+  rm.innerHTML=members.slice(0,5).map(m=>`
+    <div class="member-row">
+      <div class="member-av" style="background:${m.color}">${initials(m.name)}</div>
+      <div class="member-info"><div class="member-name">${m.name}</div><div class="member-plan">${m.id} · ${m.plan}</div></div>
+      <span class="badge ${m.status}">${m.status}</span>
+    </div>`).join('');
+
+  // Breakdown
+  const plans=[{n:'Monthly',v:142,c:'#3b82f6'},{n:'Quarterly',v:185,c:'#22c55e'},{n:'Half Year',v:124,c:'#f97316'},{n:'Annual',v:73,c:'#a855f7'}];
+  document.getElementById('dashBreakdown').innerHTML=plans.map(p=>`
+    <div class="prog-item">
+      <div class="prog-header"><span>${p.n}</span><span>${p.v} (${Math.round(p.v/524*100)}%)</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${Math.round(p.v/185*100)}%;background:${p.c}"></div></div>
+    </div>`).join('');
+
+  // Top trainers
+  document.getElementById('dashTrainers').innerHTML=trainers.slice(0,4).map(t=>`
+    <div class="member-row">
+      <div class="member-av" style="background:${t.color}">${initials(t.name)}</div>
+      <div class="member-info"><div class="member-name">${t.name}</div><div class="member-plan">${t.spec}</div></div>
+      <span style="color:#eab308;font-size:12px;font-weight:500;">${t.rating}★</span>
+    </div>`).join('');
+
+  // Recent payments
+  document.getElementById('dashPayments').innerHTML=payments.slice(0,5).map(p=>`
+    <div class="member-row">
+      <div class="member-info"><div class="member-name">${p.member}</div><div class="member-plan">${p.plan} · ${p.date}</div></div>
+      <span style="color:${p.status==='paid'?'var(--accentg)':'#eab308'};font-weight:600;font-size:13px;">$${p.amount}</span>
+    </div>`).join('');
+}
+
+// ===== MEMBERS =====
+let memberFilter='all';
+function initMembers(){
+  renderMemberTable(members);
+  updateMemberCount();
+}
+function updateMemberCount(){
+  const counts={all:members.length,active:members.filter(m=>m.status==='active').length,expired:members.filter(m=>m.status==='expired').length,pending:members.filter(m=>m.status==='pending').length};
+  document.getElementById('memberCount').textContent=`${counts.all} total members registered`;
+  document.querySelectorAll('#memberFilterPills .pill').forEach((p,i)=>{
+    const keys=['all','active','expired','pending'];
+    p.textContent={all:`All Members (${counts.all})`,active:`Active (${counts.active})`,expired:`Expired (${counts.expired})`,pending:`Pending (${counts.pending})`}[keys[i]];
+  });
+}
+function filterMembers(f,el){
+  memberFilter=f;
+  document.querySelectorAll('#memberFilterPills .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const filtered=f==='all'?members:members.filter(m=>m.status===f);
+  renderMemberTable(filtered);
+}
+function renderMemberTable(data){
+  const planBadge=(p)=>({Monthly:'monthly',Quarterly:'quarterly','Half Year':'halfyear',Annual:'annual'}[p]||'monthly');
+  document.getElementById('memberTable').innerHTML=data.length?data.map(m=>`
+    <tr>
+      <td><div class="td-flex"><div class="member-av" style="background:${m.color};width:30px;height:30px;font-size:11px;">${initials(m.name)}</div>${m.name}</div></td>
+      <td>${m.email}</td>
+      <td>${m.phone}</td>
+      <td><span class="badge ${planBadge(m.plan)}">${m.plan}</span></td>
+      <td>${m.start}</td>
+      <td>${m.end}</td>
+      <td style="font-size:12px;">${m.trainer}</td>
+      <td><span class="badge ${m.status}">${m.status}</span></td>
+      <td>
+        <span class="action-btn" title="View" onclick="viewMember('${m.id}')"><i class="ti ti-eye"></i></span>
+        <span class="action-btn" title="Edit" onclick="editMember('${m.id}')"><i class="ti ti-edit"></i></span>
+        <span class="action-btn" title="Delete" style="color:#ef4444;" onclick="deleteMember('${m.id}')"><i class="ti ti-trash"></i></span>
+      </td>
+    </tr>`).join(''):`<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text3);">No members found</td></tr>`;
+}
+
+// ===== TRAINERS =====
+function initTrainers(){
+  document.getElementById('trainerTable').innerHTML=trainers.map(t=>`
+    <tr>
+      <td><div class="td-flex"><div class="member-av" style="background:${t.color};width:30px;height:30px;font-size:11px;">${initials(t.name)}</div>${t.name}</div></td>
+      <td>${t.spec}</td>
+      <td>${t.exp}</td>
+      <td>${t.members} members</td>
+      <td>${t.salary}/mo</td>
+      <td><span style="color:#eab308;font-weight:500;">${t.rating}★</span></td>
+      <td style="font-size:11px;color:var(--text3);">${t.schedule}</td>
+      <td>
+        <span class="action-btn" title="View" onclick="showToast('${t.name} — ${t.cert}','info')"><i class="ti ti-eye"></i></span>
+        <span class="action-btn" title="Edit" onclick="showToast('Edit trainer coming soon','info')"><i class="ti ti-edit"></i></span>
+        <span class="action-btn" title="Delete" style="color:#ef4444;" onclick="showToast('Trainer removed','error')"><i class="ti ti-trash"></i></span>
+      </td>
+    </tr>`).join('');
+}
+
+// ===== ATTENDANCE =====
+let checkedInToday=[...members.slice(0,8)];
+function initAttendance(){
+  // Calendar
+  const cal=document.getElementById('attCalendar');
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  // June 2026 starts on Monday (index 1)
+  const startDay=1;
+  const counts={1:0,2:312,3:345,4:298,5:380,6:355,7:0,8:0,9:301,10:318,11:380,12:365,13:380,14:0,15:0,16:288,17:310,18:354,19:370,20:382,21:0,22:0,23:295,24:340,25:358,26:371,27:380,28:0,29:0,30:302};
+  let html=days.map(d=>`<div class="att-day header"><div class="att-day-name">${d}</div></div>`).join('');
+  // Empty cells before start
+  for(let i=0;i<startDay;i++) html+=`<div class="att-day empty"></div>`;
+  for(let d=1;d<=30;d++){
+    const c=counts[d]||0;
+    const isToday=d===11;
+    const isLow=c>0&&c<300;
+    html+=`<div class="att-day ${isToday?'today':''} ${isLow?'low':''}">
+      <div class="att-day-num" style="color:${isToday?'var(--accent)':'inherit'}">${d}</div>
+      ${c>0?`<div class="att-count">${c}</div>`:''}
+    </div>`;
+  }
+  cal.innerHTML=html;
+
+  // Today's check-ins
+  renderCheckIns();
+
+  // Weekly summary
+  const ws=document.getElementById('attWeekSummary');
+  const weekly=[{day:'Mon Jun 9',count:318,expected:487},{day:'Tue Jun 10',count:365,expected:487},{day:'Wed Jun 11 (Today)',count:380,expected:487},{day:'Thu Jun 12',count:'—',expected:487},{day:'Fri Jun 13',count:'—',expected:487}];
+  ws.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap;">`+weekly.map(w=>`
+    <div style="flex:1;min-width:120px;background:var(--bg3);border-radius:var(--radius-sm);padding:14px;text-align:center;">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:6px;">${w.day}</div>
+      <div style="font-size:22px;font-weight:600;color:${w.count==='—'?'var(--text3)':'var(--accentg)'};">${w.count}</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px;">${w.count==='—'?'Not yet':'of '+w.expected}</div>
+    </div>`).join('')+`</div>`;
+}
+function renderCheckIns(){
+  const tci=document.getElementById('todayCheckIns');
+  const times=['8:02','8:45','9:10','9:33','10:15','11:02','11:48','12:20'];
+  tci.innerHTML=checkedInToday.slice(0,8).map((m,i)=>`
+    <div class="member-row">
+      <div class="member-av" style="background:${m.color};width:30px;height:30px;font-size:11px;">${initials(m.name)}</div>
+      <div class="member-info"><div class="member-name">${m.name}</div><div class="member-plan">Checked in at ${times[i]||'—'} AM</div></div>
+      <span class="badge active">In</span>
+    </div>`).join('');
+}
+function doCheckIn(){
+  const inp=document.getElementById('checkInInput');
+  const val=inp.value.trim();
+  if(!val){showToast('Enter a member ID','error');return;}
+  const found=members.find(m=>m.id.toLowerCase()===val.toLowerCase()||m.name.toLowerCase().includes(val.toLowerCase()));
+  if(found){
+    if(!checkedInToday.find(m=>m.id===found.id)){
+      checkedInToday.unshift(found);
+      renderCheckIns();
+      document.getElementById('attLiveCount').textContent=`Today: ${checkedInToday.length} / 487 checked in`;
+    }
+    showToast(`${found.name} checked in successfully!`,'success');
+  }else{
+    showToast(`Member "${val}" not found`,'error');
+  }
+  inp.value='';
+}
+
+// ===== PAYMENTS =====
+let payFilter='all';
+function initPayments(){renderPayments(payments);}
+function filterPayments(f,el){
+  payFilter=f;
+  document.querySelectorAll('#payPills .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const filtered=f==='all'?payments:payments.filter(p=>p.status===f);
+  renderPayments(filtered);
+}
+function renderPayments(data){
+  document.getElementById('paymentTable').innerHTML=data.length?data.map(p=>`
+    <tr>
+      <td style="font-size:11px;color:var(--text3);">${p.id}</td>
+      <td>${p.member}</td>
+      <td>${p.plan}</td>
+      <td style="color:var(--accentg);font-weight:600;">$${p.amount}</td>
+      <td>${p.date}</td>
+      <td>${p.method}</td>
+      <td><span class="badge ${p.status==='paid'?'active':p.status==='refunded'?'expired':'pending'}">${p.status}</span></td>
+      <td><span class="action-btn" title="View invoice" onclick="showToast('Invoice ${p.id} opened','info')"><i class="ti ti-file-invoice"></i></span></td>
+    </tr>`).join(''):`<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text3);">No transactions found</td></tr>`;
+}
+
+// ===== PLAN CARDS =====
+let workoutFilter='all',dietFilter='all';
+function filterWorkout(f,el){
+  workoutFilter=f;
+  document.querySelectorAll('#page-workout .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const filtered=f==='all'?workoutPlans:workoutPlans.filter(p=>p.tag===f);
+  renderPlanCards(filtered,'workoutPlans');
+}
+function filterDiet(f,el){
+  dietFilter=f;
+  document.querySelectorAll('#page-diet .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const filtered=f==='all'?dietPlans:dietPlans.filter(p=>p.tag===f);
+  renderPlanCards(filtered,'dietPlans');
+}
+function renderPlanCards(data,containerId){
+  const c=document.getElementById(containerId);
+  c.innerHTML=data.length?data.map(p=>`
+    <div class="plan-card">
+      <div class="plan-tag" style="color:${p.tagColor};background:${p.tagBg};">${p.tag}</div>
+      <div class="plan-name">${p.name}</div>
+      <div class="plan-meta">${p.meta}</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px;">${p.assigned||''} ${p.assigned?'members assigned':''}</div>
+      <div>${p.exercises.map(e=>`<div class="plan-ex">${e}</div>`).join('')}</div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button style="flex:1;padding:7px;background:var(--bg4);border:1px solid var(--border2);border-radius:6px;color:var(--text2);font-size:11px;cursor:pointer;" onclick="showToast('Edit plan opened','info')">Edit</button>
+        <button style="flex:1;padding:7px;background:var(--accent);border:none;border-radius:6px;color:white;font-size:11px;cursor:pointer;" onclick="showToast('Plan assigned successfully','success')">Assign</button>
+      </div>
+    </div>`).join(''):`<div style="grid-column:span 3;text-align:center;padding:40px;color:var(--text3);">No plans in this category</div>`;
+}
+
+// ===== ANALYTICS =====
+function initAnalytics(){
+  const plans=[{n:'Monthly',pct:27,c:'#3b82f6'},{n:'Quarterly',pct:35,c:'#22c55e'},{n:'Half Year',pct:24,c:'#f97316'},{n:'Annual',pct:14,c:'#a855f7'}];
+  document.getElementById('analyticsBreakdown').innerHTML=plans.map(p=>`
+    <div class="prog-item">
+      <div class="prog-header"><span>${p.n}</span><span>${p.pct}%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${p.pct}%;background:${p.c}"></div></div>
+    </div>`).join('');
+
+  document.getElementById('trainerPerf').innerHTML=trainers.slice(0,6).map(t=>`
+    <div class="member-row">
+      <div class="member-av" style="background:${t.color};width:30px;height:30px;font-size:11px;">${initials(t.name)}</div>
+      <div class="member-info"><div class="member-name">${t.name}</div><div class="member-plan">${t.spec} · ${t.members} members</div></div>
+      <span style="color:#eab308;font-size:12px;font-weight:500;">${t.rating}★</span>
+    </div>`).join('');
+
+  // Peak hours
+  const hours=[{h:'6AM',pct:45},{h:'7AM',pct:70},{h:'8AM',pct:90},{h:'9AM',pct:80},{h:'10AM',pct:55},{h:'11AM',pct:40},{h:'12PM',pct:60},{h:'1PM',pct:50},{h:'2PM',pct:35},{h:'3PM',pct:40},{h:'4PM',pct:65},{h:'5PM',pct:85},{h:'6PM',pct:75},{h:'7PM',pct:50},{h:'8PM',pct:30}];
+  document.getElementById('peakHours').innerHTML=`<div style="display:flex;align-items:flex-end;gap:4px;height:80px;padding-bottom:20px;">`+
+    hours.map(h=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;">
+      <div style="width:100%;border-radius:3px 3px 0 0;background:${h.pct>=80?'var(--accent)':h.pct>=60?'var(--accentb)':'var(--bg4)'};height:${h.pct}%;" title="${h.h}: ${h.pct}%"></div>
+      <div style="font-size:8px;color:var(--text3);">${h.h}</div>
+    </div>`).join('')+'</div>';
+
+  // Revenue by plan
+  const rd=[{n:'Annual',v:73*399,c:'#a855f7'},{n:'Quarterly',v:185*129,c:'#22c55e'},{n:'Half Year',v:124*229,c:'#f97316'},{n:'Monthly',v:142*49,c:'#3b82f6'}];
+  const maxR=Math.max(...rd.map(r=>r.v));
+  document.getElementById('analyticsRevPlan').innerHTML=rd.map(r=>`
+    <div class="prog-item">
+      <div class="prog-header"><span>${r.n}</span><span>$${r.v.toLocaleString()}</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${Math.round(r.v/maxR*100)}%;background:${r.c}"></div></div>
+    </div>`).join('');
+}
+
+// ===== MEMBERSHIP =====
+function initMembership(){
+  const expiring=[
+    {m:members.find(m=>m.id==='M002'),days:'Expired Jun 1'},
+    {m:members.find(m=>m.id==='M007'),days:'Expired Jun 1'},
+    {m:{name:'Tyler Scott',color:'#ef4444'},days:'Expired Jun 15'},
+    {m:members.find(m=>m.id==='M004'),days:'39 days left'},
+    {m:members.find(m=>m.id==='M015'),days:'20 days left'},
+    {m:members.find(m=>m.id==='M003'),days:'91 days left'},
+  ];
+  document.getElementById('expiryAlerts').innerHTML=expiring.map(e=>`
+    <div class="member-row">
+      <div class="member-av" style="background:${e.m.color};width:30px;height:30px;font-size:11px;">${initials(e.m.name)}</div>
+      <div class="member-info"><div class="member-name">${e.m.name}</div><div class="member-plan">${e.days}</div></div>
+      <button style="padding:5px 14px;background:${e.days.includes('Expired')?'#ef4444':'var(--accent)'};border:none;border-radius:6px;color:white;font-size:11px;cursor:pointer;white-space:nowrap;" onclick="showToast('Renewal reminder sent to ${e.m.name}','success')">
+        ${e.days.includes('Expired')?'Remind':'Renew'}
+      </button>
+    </div>`).join('');
+}
+
+// ===== NOTIFICATIONS =====
+let unreadCount=notifications.filter(n=>!n.read).length;
+function initNotifications(){renderNotifications();}
+function renderNotifications(){
+  document.getElementById('notifList').innerHTML=notifications.map((n,i)=>`
+    <div class="notif-item ${n.read?'':'unread'}" onclick="markRead(${i})">
+      <div class="notif-icon" style="background:${n.iconBg};color:${n.iconColor};"><i class="ti ${n.icon}"></i></div>
+      <div class="notif-content">
+        <div class="notif-title" style="${n.read?'':'font-weight:600;'}">${n.title}</div>
+        <div class="notif-sub">${n.sub}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="notif-time">${n.time}</div>
+        ${!n.read?`<div class="unread-dot"></div>`:''}
+      </div>
+    </div>`).join('');
+  unreadCount=notifications.filter(n=>!n.read).length;
+  document.getElementById('notifSubTitle').textContent=unreadCount>0?`${unreadCount} unread alerts`:'All caught up';
+  document.getElementById('notifBadge').textContent=unreadCount;
+  document.getElementById('notifBadge').style.display=unreadCount?'inline':'none';
+  document.getElementById('topDot').style.display=unreadCount?'block':'none';
+}
+function markRead(i){
+  notifications[i].read=true;
+  renderNotifications();
+}
+function markAllRead(){
+  notifications.forEach(n=>n.read=true);
+  renderNotifications();
+  showToast('All notifications marked as read','success');
+}
+
+// ===== SUPPORT =====
+function initSupport(){renderTickets();}
+function renderTickets(){
+  const colors={open:'#ef4444','in-progress':'#eab308',resolved:'#22c55e'};
+  document.getElementById('supportTickets').innerHTML=tickets.map(t=>`
+    <div class="ticket-row">
+      <div style="width:52px;font-size:11px;color:var(--text3);flex-shrink:0;">${t.id}</div>
+      <div class="member-info"><div class="member-name" style="font-size:12px;">${t.subject}</div><div class="member-plan">${t.cat} · ${t.date}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <span class="badge" style="background:${colors[t.status]}22;color:${colors[t.status]}">${t.status}</span>
+        <span style="font-size:10px;color:var(--text3);">${t.priority}</span>
+      </div>
+    </div>`).join('');
+}
+function submitTicket(){
+  const sub=document.getElementById('ticketSubject').value.trim();
+  const cat=document.getElementById('ticketCat').value;
+  const pri=document.getElementById('ticketPri').value.toLowerCase();
+  const msg=document.getElementById('ticketMsg').value.trim();
+  if(!sub){showToast('Please enter a subject','error');return;}
+  if(!msg){showToast('Please enter a message','error');return;}
+  const newId='#'+(1043+tickets.length);
+  tickets.unshift({id:newId,subject:sub,cat,status:'open',priority:pri,date:'Jun 11, 2026'});
+  renderTickets();
+  document.getElementById('ticketSubject').value='';
+  document.getElementById('ticketMsg').value='';
+  showToast(`Ticket ${newId} submitted successfully`,'success');
+}
+
+// ===== REPORTS =====
+function initReports(){
+  const rd=[{n:'Annual ($399)',v:73*399,c:'#a855f7'},{n:'Quarterly ($129)',v:185*129,c:'#22c55e'},{n:'Half Year ($229)',v:124*229,c:'#f97316'},{n:'Monthly ($49)',v:142*49,c:'#3b82f6'}];
+  const maxR=Math.max(...rd.map(r=>r.v));
+  document.getElementById('revByPlan').innerHTML=rd.map(r=>`
+    <div class="prog-item">
+      <div class="prog-header"><span>${r.n}</span><span>$${r.v.toLocaleString()}</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${Math.round(r.v/maxR*100)}%;background:${r.c}"></div></div>
+    </div>`).join('');
+
+  const ms=[{m:'Jan',rev:38200,newM:32},{m:'Feb',rev:41500,newM:38},{m:'Mar',rev:39800,newM:29},{m:'Apr',rev:44100,newM:41},{m:'May',rev:48300,newM:45},{m:'Jun',rev:52840,newM:48}];
+  document.getElementById('monthlyStats').innerHTML=`
+    <table style="width:100%;font-size:12px;">
+      <thead><tr><th>Month</th><th>Revenue</th><th>New</th><th>Growth</th></tr></thead>
+      <tbody>${ms.map((r,i)=>`
+        <tr>
+          <td>${r.m} 2026</td>
+          <td style="color:var(--accentg);font-weight:500;">$${r.rev.toLocaleString()}</td>
+          <td>+${r.newM}</td>
+          <td style="color:${i>0&&r.rev>ms[i-1].rev?'var(--accentg)':'#ef4444'}">
+            ${i>0?((r.rev-ms[i-1].rev)/ms[i-1].rev*100).toFixed(1)+'%':'—'}
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+// ===== MEMBER CRUD =====
+function viewMember(id){
+  const m=members.find(x=>x.id===id);
+  if(!m)return;
+  document.getElementById('viewMemberContent').innerHTML=`
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:16px;background:var(--bg3);border-radius:var(--radius-sm);">
+      <div class="member-av" style="background:${m.color};width:54px;height:54px;font-size:18px;">${initials(m.name)}</div>
+      <div>
+        <div style="font-size:16px;font-weight:600;">${m.name}</div>
+        <div style="font-size:12px;color:var(--text3);">${m.id} · ${m.email}</div>
+        <div style="margin-top:6px;"><span class="badge ${m.status}">${m.status}</span> <span class="badge ${m.plan.replace(' ','').toLowerCase()}">${m.plan}</span></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      ${[['Phone',m.phone],['Gender',m.gender],['Start Date',m.start],['Expiry',m.end],['Trainer',m.trainer],['Address',m.address]].map(([k,v])=>`
+        <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:10px 14px;">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">${k}</div>
+          <div style="font-size:13px;">${v}</div>
+        </div>`).join('')}
+    </div>`;
+  openModal('viewMemberModal');
+}
+function editMember(id){
+  showToast('Edit member form — coming soon','info');
+}
+function deleteMember(id){
+  const m=members.find(x=>x.id===id);
+  if(!m)return;
+  if(confirm(`Delete member ${m.name}? This cannot be undone.`)){
+    members=members.filter(x=>x.id!==id);
+    initMembers();
+    initDashboard();
+    showToast(`${m.name} removed from system`,'error');
+  }
+}
+function saveMember(){
+  const name=document.getElementById('nm_name').value.trim();
+  const email=document.getElementById('nm_email').value.trim();
+  const plan=document.getElementById('nm_plan').value;
+  if(!name||!email){showToast('Name and email are required','error');return;}
+  const colors=['#f97316','#a855f7','#3b82f6','#22c55e','#ef4444','#eab308','#14b8a6','#ec4899'];
+  const newM={
+    id:'M'+(100+members.length+1),
+    name,email,
+    phone:document.getElementById('nm_phone').value||'—',
+    gender:document.getElementById('nm_gender').value,
+    plan,
+    start:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),
+    end:'—',
+    status:'pending',
+    trainer:document.getElementById('nm_trainer').value,
+    color:colors[members.length%colors.length],
+    address:document.getElementById('nm_address').value||'—',
+  };
+  members.unshift(newM);
+  initMembers();
+  initDashboard();
+  closeModal('addMemberModal');
+  document.getElementById('nm_name').value='';
+  document.getElementById('nm_email').value='';
+  document.getElementById('nm_phone').value='';
+  showToast(`${name} added successfully!`,'success');
+}
+
+// ===== TRAINER CRUD =====
+function saveTrainer(){
+  const name=document.getElementById('nt_name').value.trim();
+  const email=document.getElementById('nt_email').value.trim();
+  if(!name||!email){showToast('Name and email are required','error');return;}
+  const colors=['#f97316','#a855f7','#3b82f6','#22c55e','#ef4444','#eab308','#14b8a6','#ec4899'];
+  trainers.push({
+    id:'T'+(10+trainers.length),
+    name,email,
+    spec:document.getElementById('nt_spec').value,
+    exp:document.getElementById('nt_exp').value+'yrs',
+    members:0,
+    salary:'$'+document.getElementById('nt_salary').value+'/mo',
+    rating:'—',
+    color:colors[trainers.length%colors.length],
+    cert:document.getElementById('nt_cert').value||'—',
+    avail:document.getElementById('nt_avail').value,
+    schedule:'To be assigned',
+  });
+  initTrainers();
+  closeModal('addTrainerModal');
+  showToast(`Trainer ${name} added!`,'success');
+}
+
+// ===== SETTINGS =====
+function saveSettings(){showToast('Settings saved successfully','success');}
+function sendBulkReminder(){showToast('Renewal reminders sent to all expiring members','success');}
+
+// ===== MODALS =====
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open');});
+});
+
+// ===== SEARCH =====
+function handleSearch(val){
+  if(!val.trim())return;
+  const v=val.toLowerCase();
+  const found=members.filter(m=>m.name.toLowerCase().includes(v)||m.email.toLowerCase().includes(v)||m.id.toLowerCase().includes(v));
+  if(found.length){
+    showPage('members',document.querySelector('[onclick*=members]'));
+    renderMemberTable(found);
+    document.getElementById('memberCount').textContent=`${found.length} result(s) for "${val}"`;
+  }
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  const icons={success:'ti-check',error:'ti-x',info:'ti-info-circle'};
+  document.getElementById('toastMsg').textContent=msg;
+  document.getElementById('toastIcon').className=`ti ${icons[type]||'ti-check'}`;
+  t.className=`toast show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ===== HELPERS =====
+function initials(name){return name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();}
+</script>
+</body>
+</html>
